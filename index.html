@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puja Bhakti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #faf6f0;
+            --bg-secondary: #f5efe6;
+            --bg-card: #fffcf7;
+            --text-primary: #2c2418;
+            --text-secondary: #5a4a3a;
+            --text-pali: #3d2e1a;
+            --text-translation: #6b5a48;
+            --accent-gold: #b8860b;
+            --accent-saffron: #d4a030;
+            --accent-light: #f0e0c0;
+            --border-subtle: #e8ddd0;
+            --shadow-soft: 0 2px 12px rgba(44, 36, 24, 0.06);
+            --shadow-medium: 0 4px 20px rgba(44, 36, 24, 0.1);
+            --font-pali: 'Noto Serif', Georgia, serif;
+            --font-body: 'Noto Serif', Georgia, serif;
+            --content-max: 720px;
+            --nav-height: 56px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1612;
+            --bg-secondary: #231e18;
+            --bg-card: #2a2319;
+            --text-primary: #e8dfd4;
+            --text-secondary: #bfb3a3;
+            --text-pali: #f0e6d8;
+            --text-translation: #a89880;
+            --accent-gold: #d4a030;
+            --accent-saffron: #e8b840;
+            --accent-light: #3d3020;
+            --border-subtle: #3d3428;
+            --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.2);
+            --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--nav-height) + 24px);
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            font-size: 16px;
+            font-weight: 400;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Subtle paper texture via gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(212, 160, 48, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(184, 134, 11, 0.02) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(212, 160, 48, 0.02) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-soft);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-title {
+            font-family: var(--font-pali);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent-gold);
+        }
+
+        /* TOC Drawer */
+        .toc-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .toc-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .toc-drawer {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            max-width: 80vw;
+            height: 100%;
+            background: var(--bg-card);
+            z-index: 1002;
+            padding: 24px 20px;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .toc-drawer.active {
+            right: 0;
+        }
+
+        .toc-header {
+            font-family: var(--font-pali);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toc-close {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-list li {
+            margin-bottom: 4px;
+        }
+
+        .toc-list a {
+            display: block;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .toc-list a:hover {
+            background: var(--accent-light);
+            color: var(--accent-gold);
+        }
+
+        .toc-list .toc-number {
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-right: 8px;
+            font-size: 0.8rem;
+        }
+
+        /* Main Content */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: var(--content-max);
+            margin: 0 auto;
+            padding: calc(var(--nav-height) + 32px) 20px 60px;
+        }
+
+        /* Hero Header */
+        .hero {
+            text-align: center;
+            padding: 48px 0 40px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .hero-lotus {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+
+        .hero-title {
+            font-family: var(--font-pali);
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 48px;
+            scroll-margin-top: calc(var(--nav-height) + 24px);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-saffron);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-family: var(--font-pali);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+        }
+
+        /* Prayer blocks */
+        .prayer-block {
+            margin-bottom: 32px;
+        }
+
+        .pali-text {
+            font-family: var(--font-pali);
+            font-size: 1.05rem;
+            line-height: 1.9;
+            color: var(--text-pali);
+            font-weight: 500;
+            margin-bottom: 16px;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 0 8px 8px 0;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .pali-text p {
+            margin-bottom: 8px;
+        }
+
+        .pali-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .pali-rubric {
+            font-style: normal;
+            font-size: 0.9rem;
+            color: var(--accent-saffron);
+        }
+
+        .translation {
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.85;
+            color: var(--text-translation);
+            padding: 0 24px;
+        }
+
+        .translation p {
+            margin-bottom: 8px;
+        }
+
+        .translation p:last-child {
+            margin-bottom: 0;
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-subtle);
+        }
+
+        /* Section divider */
+        .section-divider {
+            text-align: center;
+            margin: 48px 0;
+            color: var(--accent-gold);
+            opacity: 0.5;
+            font-size: 1.2rem;
+            letter-spacing: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 20px;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 48px;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-text a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        .footer-lotus {
+            font-size: 1.4rem;
+            opacity: 0.5;
+            margin-bottom: 8px;
+        }
+
+        /* Dark mode toggle icon swap */
+        .theme-icon-light,
+        .theme-icon-dark {
+            display: none;
+        }
+
+        :root:not([data-theme="dark"]) .theme-icon-light {
+            display: inline;
+        }
+
+        [data-theme="dark"] .theme-icon-dark {
+            display: inline;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            body {
+                font-size: 17px;
+            }
+
+            .main {
+                padding: calc(var(--nav-height) + 48px) 32px 80px;
+            }
+
+            .hero {
+                padding: 64px 0 48px;
+            }
+
+            .hero-title {
+                font-size: 2.8rem;
+            }
+
+            .pali-text {
+                font-size: 1.1rem;
+                padding: 24px 32px;
+            }
+
+            .translation {
+                padding: 0 32px;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                font-size: 18px;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+        }
+
+        /* Landscape phone */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .hero {
+                padding: 24px 0 20px;
+                margin-bottom: 24px;
+            }
+
+            .hero-lotus {
+                font-size: 1.6rem;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .section {
+                margin-bottom: 32px;
+            }
+
+            .nav {
+                --nav-height: 44px;
+                height: 44px;
+            }
+        }
+
+        /* Very small phones */
+        @media (max-width: 360px) {
+            .pali-text {
+                padding: 16px 16px;
+                font-size: 1rem;
+            }
+
+            .translation {
+                padding: 0 16px;
+                font-size: 0.9rem;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+                letter-spacing: 2px;
+            }
+        }
+
+        /* Print */
+        @media print {
+            .nav, .toc-overlay, .toc-drawer {
+                display: none;
+            }
+
+            .main {
+                padding-top: 0;
+            }
+
+            .pali-text {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <span class="nav-title">☸ Puja Bhakti</span>
+        <div class="nav-actions">
+            <button class="nav-btn" id="themeToggle" aria-label="Toggle dark mode">
+                <span class="theme-icon-light">🌙</span>
+                <span class="theme-icon-dark">☀️</span>
+            </button>
+            <button class="nav-btn" id="tocToggle" aria-label="Table of contents">
+                ☰
+            </button>
+        </div>
+    </nav>
+
+    <!-- TOC Overlay -->
+    <div class="toc-overlay" id="tocOverlay"></div>
+
+    <!-- TOC Drawer -->
+    <aside class="toc-drawer" id="tocDrawer">
+        <div class="toc-header">
+            <span>Daftar Isi</span>
+            <button class="toc-close" id="tocClose" aria-label="Close menu">&times;</button>
+        </div>
+        <ol class="toc-list">
+            <li><a href="#namakara-gatha"><span class="toc-number">I</span>Namakāra Gāthā</a></li>
+            <li><a href="#vandana"><span class="toc-number">II</span>Vandana</a></li>
+            <li><a href="#tisarana"><span class="toc-number">III</span>Tisarana</a></li>
+            <li><a href="#pancasila"><span class="toc-number">IV</span>Pañcasīla</a></li>
+            <li><a href="#buddhanussati"><span class="toc-number">V</span>Buddhānussati</a></li>
+            <li><a href="#dhammanussati"><span class="toc-number">VI</span>Dhammānussati</a></li>
+            <li><a href="#sanghanussati"><span class="toc-number">VII</span>Saṅghānussati</a></li>
+        </ol>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero -->
+        <header class="hero">
+            <h1 class="hero-title">PUJA BHAKTI</h1>
+        </header>
+
+        <!-- 1. NAMAKĀRA GĀTHĀ -->
+        <section class="section" id="namakara-gatha">
+            <div class="section-header">
+                <div class="section-number">I</div>
+                <h2 class="section-title">Namakāra Gāthā</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Arahaṁ sammāsambuddho bhagavā</p>
+                    <p>Buddhaṁ bhagavantaṁ abhivādemi.</p>
+                </div>
+                <div class="translation">
+                    <p>Bhagavā, Yang Maha Suci, Yang telah mencapai penerangan sempurna;</p>
+                    <p>Aku bersujud di hadapan Buddha, Sang Bhagavā.</p>
+                </div>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Svākkhāto bhagavatā dhammo</p>
+                    <p>Dhammaṁ namassāmi.</p>
+                </div>
+                <div class="translation">
+                    <p>Dhamma telah sempurna dibabarkan oleh Bhagavā;</p>
+                    <p>Aku bersujud di hadapan Dhamma.</p>
+                </div>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Supaṭipanno bhagavato sāvakasaṅgho</p>
+                    <p>Saṅghaṁ namāmi.</p>
+                </div>
+                <div class="translation">
+                    <p>Saṅgha Siswa Bhagavā telah bertindak sempurna;</p>
+                    <p>Aku bersujud di hadapan Saṅgha.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 2. VANDANA -->
+        <section class="section" id="vandana">
+            <div class="section-header">
+                <div class="section-number">II</div>
+                <h2 class="section-title">Vandana</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Namo Tassa Bhagavato Arahato Sammāsambuddhassa (3 X)</p>
+                </div>
+                <div class="translation">
+                    <p>Terpujilah Bhagavā, Yang Maha Suci yang telah mencapai Penerangan Sempurna</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 3. TISARANA -->
+        <section class="section" id="tisarana">
+            <div class="section-header">
+                <div class="section-number">III</div>
+                <h2 class="section-title">Tisarana</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Buddhaṁ saraṇaṁ gacchāmi</p>
+                    <p>Dhammaṁ saraṇaṁ gacchāmi</p>
+                    <p>Saṅghaṁ saraṇaṁ gacchāmi</p>
+                    <p><br></p>
+                    <p>Dutiyampi Buddhaṁ saraṇaṁ gacchāmi</p>
+                    <p>Dutiyampi Dhammaṁ saraṇaṁ gacchāmi</p>
+                    <p>Dutiyampi Saṅghaṁ saraṇaṁ gacchāmi</p>
+                    <p><br></p>
+                    <p>Tatiyampi Buddhaṁ saraṇaṁ gacchāmi</p>
+                    <p>Tatiyampi Dhammaṁ saraṇaṁ gacchāmi</p>
+                    <p>Tatiyampi Saṅghaṁ saraṇaṁ gacchāmi</p>
+                </div>
+                <div class="translation">
+                    <p>Aku berlindung kepada Buddha</p>
+                    <p>Aku berlindung kepada Dhamma</p>
+                    <p>Aku berlindung kepada Saṅgha</p>
+                    <p><br></p>
+                    <p>Untuk kedua kalinya aku berlindung kepada Buddha</p>
+                    <p>Untuk kedua kalinya aku berlindung kepada Dhamma</p>
+                    <p>Untuk kedua kalinya aku berlindung kepada Saṅgha</p>
+                    <p><br></p>
+                    <p>Untuk ketiga kalinya aku berlindung kepada Buddha</p>
+                    <p>Untuk ketiga kalinya aku berlindung kepada Dhamma</p>
+                    <p>Untuk ketiga kalinya aku berlindung kepada Saṅgha</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 4. PAÑCASĪLA -->
+        <section class="section" id="pancasila">
+            <div class="section-header">
+                <div class="section-number">IV</div>
+                <h2 class="section-title">Pañcasīla</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Pāṇātipātā veramaṇī sikkhāpadaṁ samādiyāmi</p>
+                    <p>Adinnādānā veramaṇī sikkhāpadaṁ samādiyāmi</p>
+                    <p>Kāmesu micchācārā veramaṇī sikkhāpadaṁ samādiyāmi</p>
+                    <p>Musāvādā veramaṇī sikkhāpadaṁ samādiyāmi</p>
+                    <p>Surāmeraya majjapamādaṭṭhānā veramaṇī sikkhāpadaṁ samādiyāmi</p>
+                </div>
+                <div class="translation">
+                    <p>Aku bertekad menghindari pembunuhan makhluk hidup.</p>
+                    <p>Aku bertekad tidak mengambil sesuatu yang tidak diberikan.</p>
+                    <p>Aku bertekad menghindari perbuatan asusila.</p>
+                    <p>Aku bertekad menghindari ucapan yang tidak benar.</p>
+                    <p>Aku bertekad menghindari segala minuman keras yang dapat menyebabkan lemahnya kesadaran.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 5. BUDDHĀNUSSATI -->
+        <section class="section" id="buddhanussati">
+            <div class="section-header">
+                <div class="section-number">V</div>
+                <h2 class="section-title">Buddhānussati</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Itipi so bhagavā arahaṁ sammāsambuddho,</p>
+                    <p>Vijjācaraṇa sampanno sugato lokavidū,</p>
+                    <p>Anuttaro purisadammasārathi</p>
+                    <p>Satthā devamanussānaṁ buddho bhagavā 'ti</p>
+                </div>
+                <div class="translation">
+                    <p>Demikianlah Bhagavā, Yang Maha Suci, yang telah mencapai penerangan sempurna, sempurna pengetahuan serta tindak tandukNya, sempurna menempuh Sang jalan (ke Nibbāna), pengenal segenap alam, pembimbing manusia yang tiada taranya, Guru para Dewa dan manusia, yang sadar, yang patut dimuliakan.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 6. DHAMMĀNUSSATI -->
+        <section class="section" id="dhammanussati">
+            <div class="section-header">
+                <div class="section-number">VI</div>
+                <h2 class="section-title">Dhammānussati</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Svākkhāto bhagavatā dhammo,</p>
+                    <p>Sandiṭṭhiko akāliko ehipassiko,</p>
+                    <p>Opanayiko paccattaṁ veditabbo viññūhī 'ti.</p>
+                </div>
+                <div class="translation">
+                    <p>Dhamma telah sempurna dibabarkan oleh Bhagavā, Berada sangat dekat, tak lapuk oleh waktu, mengundang untuk dibuktikan, menuntun ke dalam batin, dapat diselami oleh para bijaksana dalam batin masing-masing.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">· · ·</div>
+
+        <!-- 7. SANGHĀNUSSATI -->
+        <section class="section" id="sanghanussati">
+            <div class="section-header">
+                <div class="section-number">VII</div>
+                <h2 class="section-title">Saṅghānussati</h2>
+            </div>
+
+            <div class="prayer-block">
+                <div class="pali-text" lang="pi">
+                    <p>Supaṭipanno bhagavato sāvakasaṅgho</p>
+                    <p>Ujupaṭipanno bhagavato sāvakasaṅgho</p>
+                    <p>Ñāyapaṭipanno bhagavato sāvakasaṅgho</p>
+                    <p>Sāmīcipaṭipanno bhagavato sāvakasaṅgho</p>
+                    <p><br></p>
+                    <p>Yadidaṁ cattāri purisayugāni aṭṭhapurisapuggalā</p>
+                    <p>Esa bhagavato sāvakasaṅgho</p>
+                    <p>Āhuneyyo pāhuneyyo dakkhineyyo añjalikaraṇīyo</p>
+                    <p>Anuttaraṁ puññākkhetaṁ lokassā 'ti.</p>
+                </div>
+                <div class="translation">
+                    <p>Saṅgha siswa Bhagavā telah bertindak baik</p>
+                    <p>Saṅgha siswa Bhagavā telah bertindak lurus</p>
+                    <p>Saṅgha siswa Bhagavā telah bertindak benar</p>
+                    <p>Saṅgha siswa Bhagavā telah bertindak patut</p>
+                    <p><br></p>
+                    <p>Mereka merupakan empat pasang makhluk</p>
+                    <p>Terdiri dari delapan jenis makhluk suci,</p>
+                    <p>Itulah Saṅgha Siswa Bhagavā.</p>
+                    <p>Patut menerima pemberian, tempat bernaung, persembahan serta penghormatan.</p>
+                    <p>Ladang kebajikan yang tiada taranya di alam semesta.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-lotus">☸</div>
+            <p class="footer-text">Sumber: <a href="https://www.buddhayana.or.id/paritta/detail/1/puja-bhakti" target="_blank" rel="noopener">buddhayana.or.id</a></p>
+        </footer>
+    </main>
+
+    <script>
+        // Dark mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const root = document.documentElement;
+
+        // Check saved preference
+        if (localStorage.getItem('theme') === 'dark' || 
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            root.setAttribute('data-theme', 'dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = root.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                root.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                root.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // TOC drawer
+        const tocToggle = document.getElementById('tocToggle');
+        const tocOverlay = document.getElementById('tocOverlay');
+        const tocDrawer = document.getElementById('tocDrawer');
+        const tocClose = document.getElementById('tocClose');
+
+        function openToc() {
+            tocOverlay.classList.add('active');
+            tocDrawer.classList.add('active');
+        }
+
+        function closeToc() {
+            tocOverlay.classList.remove('active');
+            tocDrawer.classList.remove('active');
+        }
+
+        tocToggle.addEventListener('click', openToc);
+        tocOverlay.addEventListener('click', closeToc);
+        tocClose.addEventListener('click', closeToc);
+
+        // Close TOC on link click
+        document.querySelectorAll('.toc-list a').forEach(link => {
+            link.addEventListener('click', closeToc);
+        });
+    </script>
+</body>
+</html>
